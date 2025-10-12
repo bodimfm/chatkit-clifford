@@ -10,6 +10,8 @@ This repository is the simplest way to bootstrap a [ChatKit](http://openai.githu
 
 - Next.js app with `<openai-chatkit>` web component and theming controls
 - API endpoint for creating a session at [`app/api/create-session/route.ts`](app/api/create-session/route.ts)
+- OpenAI Agents SDK integration with Clifford agent (GRC risk analysis)
+- API endpoint for running agent workflows at [`app/api/run-agent/route.ts`](app/api/run-agent/route.ts)
 - Config file for starter prompts, theme, placeholder text, and greeting message
 
 ## Getting Started
@@ -58,12 +60,76 @@ npm run build
 
 Before deploying your app, you need to verify the domain by adding it to the [Domain allowlist](https://platform.openai.com/settings/organization/security/domain-allowlist) on your dashboard.
 
+## Using the Agents SDK
+
+This template includes an integrated OpenAI Agents SDK workflow powered by the **Clifford** agent, which specializes in GRC (Governance, Risk, and Compliance) risk analysis.
+
+### Agent Workflow
+
+The agent workflow is defined in [`lib/agent-workflow.ts`](lib/agent-workflow.ts) and includes:
+
+- **Clifford Agent**: Expert in risk management and compliance (ISO 27001, ISO 27701, NIST CSF, LGPD)
+- **Tools**: File search, web search, code interpreter, and MCP (Supabase) integration
+- **Structured Output**: Returns validated JSON conforming to a Zod schema
+
+### Running the Agent
+
+You can execute the agent workflow by making a POST request to `/api/run-agent`:
+
+```bash
+curl -X POST http://localhost:3000/api/run-agent \
+  -H "Content-Type: application/json" \
+  -d '{"input_text": "Analyze the risk of using unencrypted databases"}'
+```
+
+Example response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "output_text": "{\"descricao\":\"...\",\"probabilidade\":80,...}",
+    "output_parsed": {
+      "descricao": "Risk description...",
+      "probabilidade": 80,
+      "impacto": 90,
+      "eficacia_controles": 40,
+      "resposta_risco": "Mitigar",
+      "situacao": "Identificado",
+      "plano_acao": "Action plan...",
+      "justificativa_resposta": "Justification...",
+      "id_ameaca": [1, 2],
+      "id_controle_iso27001": [6, 54],
+      "id_controle_iso27701": [38],
+      "id_controle_nist": [50, 54]
+    }
+  }
+}
+```
+
+### Customizing the Agent
+
+To customize the agent behavior:
+
+1. Edit [`lib/agent-workflow.ts`](lib/agent-workflow.ts) to modify:
+   - Agent instructions
+   - Tools and capabilities
+   - Output schema
+   - Model settings
+
+2. Update the API route at [`app/api/run-agent/route.ts`](app/api/run-agent/route.ts) to add:
+   - Authentication
+   - Rate limiting
+   - Error handling
+   - Response formatting
+
 ## Customization Tips
 
 - Adjust starter prompts, greeting text, [chatkit theme](https://chatkit.studio/playground), and placeholder copy in [`lib/config.ts`](lib/config.ts).
-- Update the event handlers inside [`components/.tsx`](components/ChatKitPanel.tsx) to integrate with your product analytics or storage.
+- Update the event handlers inside [`components/ChatKitPanel.tsx`](components/ChatKitPanel.tsx) to integrate with your product analytics or storage.
 
 ## References
 
 - [ChatKit JavaScript Library](http://openai.github.io/chatkit-js/)
+- [OpenAI Agents SDK Documentation](https://openai.github.io/openai-agents-js/)
 - [Advanced Self-Hosting Examples](https://github.com/openai/openai-chatkit-advanced-samples)
